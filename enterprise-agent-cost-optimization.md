@@ -221,6 +221,26 @@ This shortlist is based on documented features. The draft includes no repository
 4. **Run a common workload benchmark.** Replay a grounded assistant task and a tool-heavy case-fill task on a managed builder and a custom implementation, with an open-weight route where feasible. Fix the evaluation set, permissions, business success criteria and latency targets. Test warm/cold cache, normal/peak volume, failure/retry and evaluation/tracing coverage. Record plan/version, repetitions, sample sizes, cost per attempt and per accepted outcome, and uncertainty. Check actual billing against telemetry.
 5. **Publish reproducible artifacts as the evidence becomes available.** Maintain a source matrix, a rate and unit dictionary, test fixtures safe for public use, a scenario cost calculator, and a decision log that records changes to claims or recommendations. Recheck dynamic pricing on publication and at each sourcing decision. The current draft is a sourced desk review. The interviews, marketplace/contract comparisons, and workload benchmarks are future work.
 
+### Independent evidence for the benchmark design
+
+| Research | Design implication | Limit |
+| --- | --- | --- |
+| *AI Agents That Matter* evaluates accuracy jointly with cost and warns about overfitting and weak holdouts. | Give each workflow a simple baseline and plot the cost–quality frontier across budget levels. Freeze a held-out cohort before tuning routing, prompts or caches. | Report findings by workflow. Results from the paper’s benchmark tasks cannot establish enterprise savings. [Kapoor et al.][agents-matter] |
+| *τ-bench* checks the final environment state and measures whether the same task passes every time across repeated trials. | Repeat a representative subset of identical tasks for each candidate. Score final answer or resulting workflow state, and track all-trial success alongside mean success. | Use business-specific acceptance checks. Simulated retail and airline conversations cannot establish production reliability for a CPG workflow. [Yao et al.][tau-bench] |
+| *CostBench* studies cost-aware tool-use planning when costs and environmental conditions can change. | Add an expensive upstream operation, a timeout, and an early budget limit to the replay. Measure whether the agent finds a cheaper valid path or returns an appropriate partial result. | Use the benchmark’s design ideas and measure actual warehouse, connector and inference charges in the enterprise pilot. [Liu et al.][costbench] |
+
+### Pilot comparison and decision rules
+
+Use four arms where feasible: current human or rules process, a fixed typed workflow with one synthesis call, a custom tool-using agent, and a managed builder. Hold evidence permissions and outcome definitions constant. Test an open-weight endpoint as a model substitution within the custom arm to separate hosting and model effects from workflow changes. If a platform cannot expose sufficient data to match a condition or allocate a charge, record the difference and bound its impact.
+
+1. **Freeze the cohort and scoring.** Start with a development set and a held-out set split by incident or planning window so related SKU exceptions cannot leak across the split. Include a peak period, missing data, conflicting evidence, and cases requiring escalation. Predefine correct KPI math, acceptable evidence and safe abstention. Have reviewers adjudicate ambiguous cases without seeing which arm produced them where feasible.
+2. **Control execution.** Replay the same cases for each eligible arm. Keep model and prompt versions, tool data snapshots, cache state, concurrency and integration settings in the run manifest. Keep cold and warm results separate. Repeat a stratified subset for reliability, and test upstream latency or failure deliberately. Count abstentions, budget stops, and human handoffs in the attempted-run denominator and report them individually.
+3. **Report uncertainty and trade-offs.** Show cohort counts, paired differences with confidence intervals, cost per verified success, p95 cost and latency, and repeated-run reliability. Resample at the incident level when cases share a cause. Choose the lowest-cost candidate that clears prespecified quality, risk and SLO thresholds. If uncertainty spans a threshold, collect targeted evidence before deciding. Mark a configuration as dominated if another option costs less and achieves better quality under the same constraints.
+4. **Verify savings against billing.** Use a comparable control or reprice baseline consumption at current rates and production mix to distinguish usage improvements from rate changes, credits or demand shifts. Reconcile invoice-period billed spend and effective cost after allocating commitments, then compare fixed and variable cost separately. A decline in estimated usage under a prepaid commitment may free capacity before it lowers cash spend. Record realized invoice savings, avoided future spend, and released operating capacity separately. [FOCUS effective cost][focus-effective]
+
+For reproducibility, capture one row per attempted run with cohort, arm, trial, completion status, accepted outcome, provider or platform meter, tool and data operations, evaluation and telemetry charges, and evidence references. Capture rate date, source and allocation rule in a separate billing table. The published report contains a protocol. It has no experiment measurements, private rate cards or practitioner interview results.
+
+
 [uber]: https://www.uber.com/jm/en/blog/genai-gateway/
 [research]: https://www.anthropic.com/research/multi-agent-research-system
 [toolsearch]: https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool
@@ -267,3 +287,7 @@ This shortlist is based on documented features. The draft includes no repository
 [vertex-platform]: https://cloud.google.com/products/gemini-enterprise-agent-platform/pricing
 [bedrock-flows]: https://docs.aws.amazon.com/bedrock/latest/userguide/flows.html
 [bedrock-price]: https://aws.amazon.com/bedrock/pricing/
+[agents-matter]: https://mlanthology.org/tmlr/2025/kapoor2025tmlr-ai/
+[tau-bench]: https://arxiv.org/abs/2406.12045
+[costbench]: https://aclanthology.org/2026.acl-long.584/
+[focus-effective]: https://focus.finops.org/docs/specification/v1-4/columns/cost-and-usage/effective-cost/
